@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园一日 · 3D 地图</title>
+<style>
+*{box-sizing:border-box}button:focus-visible{outline:3px solid #f0af48;outline-offset:3px}.stage.dragging,.stage.dragging .world{cursor:grabbing;transition:none}.npc{display:block;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:24px;height:38px;pointer-events:none}.npc::before{content:"";position:absolute;left:5px;top:0;width:15px;height:15px;border-radius:50%;background:#e7b089;box-shadow:0 -4px 0 #4a3430 inset,0 -3px 0 #49382e}.npc::after{content:"";position:absolute;left:2px;top:15px;width:21px;height:19px;border-radius:9px 9px 6px 6px;background:var(--coat);box-shadow:0 5px 0 -2px #374b49}.ground{background:linear-gradient(140deg,#c4dabb,#a0bc96)!important}.face{box-shadow:inset 0 0 0 1px #283b3014}.marker{box-shadow:0 3px 10px #273b3655}body{margin:0;background:#eef2eb;color:#203a34;font:16px system-ui,sans-serif}header,footer{padding:18px clamp(20px,5vw,72px)}h1{margin:0;font-size:clamp(24px,4vw,40px)}p{margin:4px 0}
+.stage{height:clamp(360px,74vh,880px);touch-action:none;cursor:grab;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at center,#f9faf1,#dce7df);perspective:1100px}
+.world{--turn:-23deg;--scale:1;--tilt:49deg;width:820px;height:550px;position:relative;transform-style:preserve-3d;transform:scale(var(--scale)) rotateX(var(--tilt)) rotateZ(var(--turn));transition:transform .15s}
+.ground{position:absolute;inset:0;background:#a7c49a;border-radius:26px;box-shadow:0 25px 55px #29453645,inset 0 0 0 9px #c4d8b1}
+.path{position:absolute;background:#e7dec7;border-radius:15px}
+.face{position:absolute;backface-visibility:hidden;transform-origin:top left}
+.marker{position:absolute;transform:translate3d(-50%,-50%,3px) rotateZ(calc(-1 * var(--turn))) rotateX(calc(-1 * var(--tilt)));border:1px solid #ffffffa0;background:#25483f;color:white;border-radius:20px;padding:6px 10px;white-space:nowrap;cursor:pointer;font:inherit;font-size:13px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.controls button{background:white;color:#203a34;border:1px solid #b6cabd;border-radius:8px;padding:8px 12px;cursor:pointer}#dialogue{min-height:48px}
+</style>
+<header><h1>校园一日</h1><p>拖动地图旋转视角，滚轮缩放。点击居民查看对白。</p></header>
+<main class="stage" aria-label="3D 校园地图"><div class="world" id="world"><div class="ground"></div></div></main>
+<footer><div id="dialogue" role="status">蓝色笔记本不见了。先去图书馆问问陈老师。</div>
+<div class="controls"><button id="left">向左旋转</button><button id="right">向右旋转</button><button id="reset">重置视角</button></div></footer>
+<script>
+const world = document.querySelector('#world');
+const stage = document.querySelector('.stage');
+function surface(className, x, y, width, height, color, transform = '') {
+  const element = document.createElement('div');
+  element.className = className;
+  Object.assign(element.style, {left:x+'px',top:y+'px',width:width+'px',height:height+'px',background:color,transform});
+  world.append(element);
+}
+function box(x,y,w,d,h,colors,z=0) {
+  const [roof,front,side] = colors;
+  surface('face',x,y,w,d,roof,'translateZ('+(z+h)+'px)');
+  surface('face',x,y+d,w,h,front,'translateZ('+(z+h)+'px) rotateX(-90deg)');
+  surface('face',x+w,y,d,h,side,'translateZ('+z+'px) rotateZ(90deg) rotateX(90deg)');
+  surface('face',x+w,y,w,h,front,'translateZ('+(z+h)+'px) rotateZ(180deg) rotateX(-90deg)');
+  surface('face',x,y+d,d,h,side,'translateZ('+z+'px) rotateZ(-90deg) rotateX(90deg)');
+}
+surface('path',30,230,760,58,'#ebe2ce');
+surface('path',382,38,58,474,'#ebe2ce');
+ surface('path',144,415,520,38,'#e8dfc7');
+ surface('path',600,245,52,220,'#e8dfc7');
+ surface('path',156,257,42,178,'#e8dfc7');
+const locations = [
+  {x:85,y:75,w:198,d:110,h:72,coat:"#4c9c8d",colors:['#c99277','#e9cbb0','#bd9984'],name:'图书馆 · 陈老师',line:'蓝色笔记本找不到了。你能去食堂问问小林吗？'},
+  {x:533,y:83,w:179,d:104,h:56,coat:"#c77c54",colors:['#87a4a0','#f2ddaa','#c2aa81'],name:'食堂 · 小林',line:'我看见有人把蓝色笔记本带去活动室了。'},
+  {x:520,y:348,w:172,d:82,h:47,coat:"#8877aa",colors:['#a6a0bb','#ead6db','#bca6b3'],name:'活动室 · 阿杰',line:'你说蓝色笔记本？我放在门口的桌上了。'}
+];
+for (const {x,y,w,d,h,colors,name,line,coat} of locations) {
+  box(x,y,w,d,h,colors);
+  box(x-4,y-4,w+8,d+8,5,[colors[0],colors[0],colors[2]],h);
+  for (let offset=15;offset<w-15;offset+=23) {
+    box(x+offset,y+d,12,2,15,['#c8ddda','#648785','#557271'],h-23);
+  }
+  box(x+w/2-9,y+d,18,4,24,['#eee4d6','#745a4c','#624b40']);
+  const button=document.createElement('button');
+  button.className='marker';
+  button.style.left=(x+w/2)+'px';
+  button.style.top=(y+d+24)+'px';
+    button.textContent=name;
+  const npc=document.createElement('span');
+  npc.className='npc';
+  npc.style.setProperty('--coat',coat);
+  npc.setAttribute('aria-hidden','true');
+  button.append(npc);
+  button.onclick=()=>{ document.querySelector('#dialogue').textContent=name+'：'+line; };
+  world.append(button);
+}
+for (const [x,y] of [[40,58],[304,55],[470,53],[752,58],[767,177],[43,342],[92,378],[238,370],[316,475],[708,467],[763,360],[124,475],[452,486],[744,504],[477,345]]) {
+  box(x+7,y+7,6,6,18,['#80624d','#80624d','#6c5240']);
+  box(x,y,20,20,16,['#81a478','#689267','#547b56'],14);
+  box(x+4,y+4,12,12,9,['#a1bb88','#82a376','#6c925f'],30);
+}
+surface('path',247,310,122,77,'#93b8a1');
+surface('path',261,322,94,49,'#9bc9c8');
+box(266,397,30,8,8,['#c49368','#9a7658','#88684e']);
+box(320,397,30,8,8,['#c49368','#9a7658','#88684e']);
+let angle=-23;
+let tilt=49;
+let zoom=1;
+let drag;
+function fit() {
+  const scale=Math.min(1.4,stage.clientWidth/870,stage.clientHeight/650)*zoom;
+  world.style.setProperty('--scale',scale);
+}
+stage.addEventListener('pointerdown', event=>{
+  if(event.button!==0 || event.target.closest('button')) return;
+  drag={x:event.clientX,y:event.clientY,angle,tilt};
+  stage.setPointerCapture(event.pointerId);
+  stage.classList.add('dragging');
+});
+stage.addEventListener('pointermove', event=>{
+  if(!drag) return;
+  setAngle(drag.angle+(event.clientX-drag.x)*0.45);
+  tilt=Math.max(20,Math.min(73,drag.tilt-(event.clientY-drag.y)*0.22));
+  world.style.setProperty('--tilt',tilt+'deg');
+});
+stage.addEventListener('lostpointercapture', ()=>{
+  drag=undefined;
+  stage.classList.remove('dragging');
+});
+stage.addEventListener('wheel', event=>{
+  event.preventDefault();
+  zoom=Math.min(2.1,Math.max(0.65,zoom*Math.exp(-event.deltaY*0.001)));
+  fit();
+},{passive:false});
+function setAngle(value) {
+  angle=value;
+  world.style.setProperty('--turn',angle+'deg');
+}
+document.querySelector('#left').onclick=()=>setAngle(angle-30);
+document.querySelector('#right').onclick=()=>setAngle(angle+30);
+document.querySelector('#reset').onclick=()=>{
+  setAngle(-23);
+  tilt=49;
+  zoom=1;
+  world.style.setProperty('--tilt','49deg');
+  fit();
+};
+new ResizeObserver(fit).observe(stage);
+</script>
+</html>
+
