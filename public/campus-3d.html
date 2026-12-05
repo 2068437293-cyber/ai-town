@@ -13,7 +13,7 @@
 .marker{position:absolute;transform:translate3d(-50%,-50%,3px) rotateZ(calc(-1 * var(--turn))) rotateX(calc(-1 * var(--tilt)));border:1px solid #ffffffa0;background:#25483f;color:white;border-radius:20px;padding:6px 10px;white-space:nowrap;cursor:pointer;font:inherit;font-size:13px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.controls button{background:white;color:#203a34;border:1px solid #b6cabd;border-radius:8px;padding:8px 12px;cursor:pointer}#dialogue{min-height:48px}
 </style>
-<header><h1>校园一日</h1><p>拖动地图旋转视角，滚轮缩放。点击居民查看对白。</p></header>
+<header><h1>校园一日</h1><p>独立预览（离线版，不含实时数据）。拖动地图旋转视角，滚轮缩放。点击居民查看对白。<br>应用内的 3D 视图会读取 Convex 实时角色状态：运行应用后点「3D 校园」进入。</p></header>
 <main class="stage" aria-label="3D 校园地图"><div class="world" id="world"><div class="ground"></div></div></main>
 <footer><div id="dialogue" role="status">蓝色笔记本不见了。先去图书馆问问陈老师。</div>
 <div class="controls"><button id="left">向左旋转</button><button id="right">向右旋转</button><button id="reset">重置视角</button></div></footer>

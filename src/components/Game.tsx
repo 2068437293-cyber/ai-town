@@ -11,11 +11,13 @@ import { useHistoricalTime } from '../hooks/useHistoricalTime.ts';
 import { DebugTimeManager } from './DebugTimeManager.tsx';
 import { GameId } from '../../convex/aiTown/ids.ts';
 import { useServerGame } from '../hooks/serverGame.ts';
+import Campus3D from './Campus3D.tsx';
 
 export const SHOW_DEBUG_UI = !!import.meta.env.VITE_SHOW_DEBUG_UI;
 
 export default function Game() {
   const convex = useConvex();
+  const [view, setView] = useState<'2d' | '3d'>('2d');
   const [selectedElement, setSelectedElement] = useState<{
     kind: 'player';
     id: GameId<'players'>;
@@ -45,25 +47,59 @@ export default function Game() {
       <div className="mx-auto w-full max-w grid grid-rows-[240px_1fr] lg:grid-rows-[1fr] lg:grid-cols-[1fr_auto] lg:grow max-w-[1400px] min-h-[480px] game-frame">
         {/* Game area */}
         <div className="relative overflow-hidden bg-brown-900" ref={gameWrapperRef}>
-          <div className="absolute inset-0">
-            <div className="container">
-              <Stage width={width} height={height} options={{ backgroundColor: 0x7ab5ff }}>
-                {/* Re-propagate context because contexts are not shared between renderers.
-https://github.com/michalochman/react-pixi-fiber/issues/145#issuecomment-531549215 */}
-                <ConvexProvider client={convex}>
-                  <PixiGame
-                    game={game}
-                    worldId={worldId}
-                    engineId={engineId}
-                    width={width}
-                    height={height}
-                    historicalTime={historicalTime}
-                    setSelectedElement={setSelectedElement}
-                  />
-                </ConvexProvider>
-              </Stage>
-            </div>
+          <div className="absolute z-10 top-2 left-2 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setView('2d')}
+              className={
+                view === '2d'
+                  ? 'rounded-lg bg-brown-200 text-brown-900 px-3 py-1 text-sm font-semibold shadow-solid'
+                  : 'rounded-lg bg-brown-800 text-brown-200 px-3 py-1 text-sm shadow-solid border border-brown-600'
+              }
+            >
+              2D 原版
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('3d')}
+              className={
+                view === '3d'
+                  ? 'rounded-lg bg-brown-200 text-brown-900 px-3 py-1 text-sm font-semibold shadow-solid'
+                  : 'rounded-lg bg-brown-800 text-brown-200 px-3 py-1 text-sm shadow-solid border border-brown-600'
+              }
+            >
+              3D 校园
+            </button>
           </div>
+          {view === '3d' ? (
+            <Campus3D
+              game={game}
+              historicalTime={historicalTime}
+              setSelectedElement={setSelectedElement}
+              width={width}
+              height={height}
+            />
+          ) : (
+            <div className="absolute inset-0">
+              <div className="container">
+                <Stage width={width} height={height} options={{ backgroundColor: 0x7ab5ff }}>
+                  {/* Re-propagate context because contexts are not shared between renderers.
+https://github.com/michalochman/react-pixi-fiber/issues/145#issuecomment-531549215 */}
+                  <ConvexProvider client={convex}>
+                    <PixiGame
+                      game={game}
+                      worldId={worldId}
+                      engineId={engineId}
+                      width={width}
+                      height={height}
+                      historicalTime={historicalTime}
+                      setSelectedElement={setSelectedElement}
+                    />
+                  </ConvexProvider>
+                </Stage>
+              </div>
+            </div>
+          )}
         </div>
         {/* Right column area */}
         <div

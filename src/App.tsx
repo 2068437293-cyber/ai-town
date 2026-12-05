@@ -1,4 +1,6 @@
 import Game from './components/Game.tsx';
+import CampusDemo from './components/CampusDemo.tsx';
+import { HAS_CONVEX_URL } from './components/ConvexClientProvider.tsx';
 
 import { ToastContainer } from 'react-toastify';
 import a16zImg from '../assets/a16z.png';
@@ -79,6 +81,9 @@ export default function Home() {
 
         <div className="max-w-xs md:max-w-xl lg:max-w-none mx-auto my-4 text-center text-base sm:text-xl md:text-2xl text-white leading-tight shadow-solid">
           A virtual town where AI characters live, chat and socialize.
+          {!HAS_CONVEX_URL && (
+            <div className="text-base md:text-xl">校园一日 · 3D 规则模式（未配置 Convex，无需 API Key）</div>
+          )}
           {/* <Unauthenticated>
             <div className="my-1.5 sm:my-0" />
             Log in to join the town
@@ -86,16 +91,16 @@ export default function Home() {
           </Unauthenticated> */}
         </div>
 
-        <Game />
+        {HAS_CONVEX_URL ? <Game /> : <CampusDemo />}
 
         <footer className="justify-end bottom-0 left-0 w-full flex items-center mt-4 gap-3 p-6 flex-wrap pointer-events-none">
           <div className="flex gap-4 flex-grow pointer-events-none">
-            <FreezeButton />
-            <MusicButton />
+            {HAS_CONVEX_URL && <FreezeButton />}
+            {HAS_CONVEX_URL && <MusicButton />}
             <Button href="https://github.com/a16z-infra/ai-town" imgUrl={starImg}>
               Star
             </Button>
-            <InteractButton />
+            {HAS_CONVEX_URL && <InteractButton />}
             <Button imgUrl={helpImg} onClick={() => setHelpModalOpen(true)}>
               Help
             </Button>

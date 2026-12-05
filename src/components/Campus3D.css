@@ -1,0 +1,240 @@
+.c3d-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at center, #f9faf1, #dce7df);
+  color: #203a34;
+  font: 14px system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  overflow: hidden;
+}
+
+.c3d-mode {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 6;
+  background: #25483fee;
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 3px 10px #273b3655;
+  pointer-events: none;
+}
+
+.c3d-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  perspective: 1400px;
+}
+
+.c3d-stage.c3d-dragging,
+.c3d-stage.c3d-dragging * {
+  cursor: grabbing;
+}
+
+.c3d-stage.c3d-dragging .c3d-world {
+  transition: none;
+}
+
+.c3d-world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  transition: transform 0.12s;
+}
+
+.c3d-ground {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 18px;
+  box-shadow: 0 30px 60px #29453640;
+}
+
+.c3d-face {
+  position: absolute;
+  backface-visibility: hidden;
+  transform-origin: top left;
+}
+
+.c3d-wall-window {
+  position: absolute;
+  background: #c8ddda;
+  border: 1px solid #55727155;
+  border-radius: 2px;
+}
+
+.c3d-wall-door {
+  position: absolute;
+  background: #745a4c;
+  border: 2px solid #5b4437;
+  border-radius: 6px 6px 0 0;
+}
+
+.c3d-sign {
+  position: absolute;
+  background: #ffffffea;
+  color: #23423a;
+  border: 2px solid var(--c3d-accent, #4c9c8d);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px #273b3640;
+}
+
+.c3d-marker {
+  position: absolute;
+  transform: translate3d(-50%, -50%, 3px) rotateZ(calc(-1 * var(--turn))) rotateX(calc(-1 * var(--tilt)));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  z-index: 4;
+}
+
+.c3d-marker:focus-visible {
+  outline: 3px solid #f0af48;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.c3d-label {
+  background: #25483fee;
+  color: #fff;
+  border-radius: 12px;
+  padding: 3px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px #273b3655;
+}
+
+.c3d-figure {
+  position: relative;
+  width: 24px;
+  height: 38px;
+  pointer-events: none;
+}
+
+.c3d-figure::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #e7b089;
+  box-shadow: 0 -4px 0 #4a3430 inset, 0 -3px 0 #49382e;
+}
+
+.c3d-figure::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 15px;
+  width: 21px;
+  height: 19px;
+  border-radius: 9px 9px 6px 6px;
+  background: var(--c3d-coat, #4c9c8d);
+  box-shadow: 0 5px 0 -2px #374b49;
+}
+
+.c3d-dialog {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 10px 14px;
+  background: #eef2eb;
+  border-top: 2px solid #cfdccf;
+  font-size: 13px;
+}
+
+.c3d-quest-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #fff;
+  border: 1px solid #b6cabd;
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-width: 170px;
+}
+
+.c3d-quest-chip b {
+  font-size: 13px;
+  color: #1e3a34;
+}
+
+.c3d-quest-chip span {
+  color: #4c6a62;
+  font-size: 12px;
+}
+
+.c3d-say {
+  flex: 1 1 260px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #2b463f;
+}
+
+.c3d-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.c3d-actions button,
+.c3d-controls button {
+  background: #fff;
+  color: #203a34;
+  border: 1px solid #b6cabd;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.c3d-actions button:hover,
+.c3d-controls button:hover {
+  background: #f2f7ef;
+}
+
+.c3d-actions .c3d-primary {
+  background: #2f7d6b;
+  color: #fff;
+  border-color: #2f7d6b;
+}
+
+.c3d-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.c3d-ai-note {
+  color: #6b837c;
+  font-size: 12px;
+}
