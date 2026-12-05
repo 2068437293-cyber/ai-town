@@ -95,11 +95,10 @@
 
 .c3d-marker {
   position: absolute;
-  transform: translate3d(-50%, -50%, 3px) rotateZ(calc(-1 * var(--turn))) rotateX(calc(-1 * var(--tilt)));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
   border: none;
   background: transparent;
   padding: 0;
@@ -115,6 +114,132 @@
   border-radius: 8px;
 }
 
+.c3d-shadow {
+  position: absolute;
+  left: -12px;
+  top: -9px;
+  width: 24px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(32, 52, 44, 0.32), rgba(32, 52, 44, 0) 68%);
+}
+
+.c3d-person,
+.c3d-torso,
+.c3d-limb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.c3d-person {
+  transition: transform 0.18s ease;
+}
+
+.c3d-torso {
+  transform: translateZ(0);
+}
+
+.c3d-limb.c3d-leg {
+  transform: translateZ(13.5px);
+}
+
+.c3d-limb.c3d-arm {
+  transform: translateZ(26px);
+}
+
+.c3d-walk .c3d-leg-a {
+  animation: c3d-leg-swing 0.5s ease-in-out infinite;
+}
+
+.c3d-walk .c3d-leg-b {
+  animation: c3d-leg-swing 0.5s ease-in-out infinite reverse;
+}
+
+.c3d-walk .c3d-arm-a {
+  animation: c3d-arm-swing 0.5s ease-in-out infinite reverse;
+}
+
+.c3d-walk .c3d-arm-b {
+  animation: c3d-arm-swing 0.5s ease-in-out infinite;
+}
+
+.c3d-walk .c3d-torso {
+  animation: c3d-torso-bob 0.25s ease-in-out infinite;
+}
+
+@keyframes c3d-leg-swing {
+  0%,
+  100% {
+    transform: translateZ(13.5px) rotateX(26deg);
+  }
+  50% {
+    transform: translateZ(13.5px) rotateX(-26deg);
+  }
+}
+
+@keyframes c3d-arm-swing {
+  0%,
+  100% {
+    transform: translateZ(26px) rotateX(32deg);
+  }
+  50% {
+    transform: translateZ(26px) rotateX(-32deg);
+  }
+}
+
+@keyframes c3d-torso-bob {
+  0%,
+  100% {
+    transform: translateZ(1.4px);
+  }
+  50% {
+    transform: translateZ(0);
+  }
+}
+
+.c3d-idle .c3d-torso {
+  animation: c3d-idle-bob 2.8s ease-in-out infinite;
+}
+
+.c3d-idle .c3d-arm-a {
+  animation: c3d-idle-sway 2.8s ease-in-out infinite;
+}
+
+.c3d-idle .c3d-arm-b {
+  animation: c3d-idle-sway 2.8s ease-in-out infinite reverse;
+}
+
+@keyframes c3d-idle-bob {
+  0%,
+  100% {
+    transform: translateZ(0);
+  }
+  50% {
+    transform: translateZ(1.2px);
+  }
+}
+
+@keyframes c3d-idle-sway {
+  0%,
+  100% {
+    transform: translateZ(26px) rotateX(3deg);
+  }
+  50% {
+    transform: translateZ(26px) rotateX(-3deg);
+  }
+}
+
+.c3d-person-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(-50%, -50%, 47px) rotateZ(calc(-1 * var(--turn))) rotateX(calc(-1 * var(--tilt)));
+}
+
 .c3d-label {
   background: #25483fee;
   color: #fff;
@@ -123,37 +248,6 @@
   font-size: 12px;
   white-space: nowrap;
   box-shadow: 0 3px 10px #273b3655;
-}
-
-.c3d-figure {
-  position: relative;
-  width: 24px;
-  height: 38px;
-  pointer-events: none;
-}
-
-.c3d-figure::before {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: 0;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: #e7b089;
-  box-shadow: 0 -4px 0 #4a3430 inset, 0 -3px 0 #49382e;
-}
-
-.c3d-figure::after {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 15px;
-  width: 21px;
-  height: 19px;
-  border-radius: 9px 9px 6px 6px;
-  background: var(--c3d-coat, #4c9c8d);
-  box-shadow: 0 5px 0 -2px #374b49;
 }
 
 .c3d-dialog {

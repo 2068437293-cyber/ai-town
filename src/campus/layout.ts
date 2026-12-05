@@ -32,6 +32,8 @@ export type CampusNpc = {
   name: string;
   role: string;
   coat: string;
+  // 人物面朝角度（度）：0 = 朝南（+Y，面向默认镜头），180 = 朝北。
+  face: number;
 };
 
 export type CampusBuilding = {
@@ -53,7 +55,7 @@ export const BUILDINGS: CampusBuilding[] = [
     rect: { x: 53, y: 3, w: 8, h: 11 },
     height: 110,
     colors: { roof: '#c99277', front: '#e9cbb0', side: '#bd9984', accent: '#4c9c8d' },
-    npc: { id: 'chen', name: '陈老师', role: '图书馆管理员', coat: '#4c9c8d' },
+    npc: { id: 'chen', name: '陈老师', role: '图书馆管理员', coat: '#4c9c8d', face: 0 },
     npcSpot: { x: 59, y: 14 },
   },
   {
@@ -62,7 +64,7 @@ export const BUILDINGS: CampusBuilding[] = [
     rect: { x: 20, y: 5, w: 10, h: 7 },
     height: 84,
     colors: { roof: '#87a4a0', front: '#f2ddaa', side: '#c2aa81', accent: '#c77c54' },
-    npc: { id: 'lin', name: '小林', role: '食堂常客', coat: '#c77c54' },
+    npc: { id: 'lin', name: '小林', role: '食堂常客', coat: '#c77c54', face: 20 },
     npcSpot: { x: 25, y: 12 },
   },
   {
@@ -71,7 +73,7 @@ export const BUILDINGS: CampusBuilding[] = [
     rect: { x: 30, y: 34, w: 8, h: 6 },
     height: 64,
     colors: { roof: '#a6a0bb', front: '#ead6db', side: '#bca6b3', accent: '#8877aa' },
-    npc: { id: 'jie', name: '阿杰', role: '活动室管理员', coat: '#8877aa' },
+    npc: { id: 'jie', name: '阿杰', role: '活动室管理员', coat: '#8877aa', face: 180 },
     npcSpot: { x: 33, y: 33 },
   },
 ];

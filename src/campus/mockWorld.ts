@@ -5,9 +5,13 @@ import { Player } from '../../convex/aiTown/player';
 import { World } from '../../convex/aiTown/world';
 import { WorldMap } from '../../convex/aiTown/worldMap';
 import { pathPosition } from '../../convex/util/geometry';
-import { Path } from '../../convex/util/types';
+import { Path, Vector } from '../../convex/util/types';
 import { findRoute } from '../../convex/aiTown/movement';
 import { isWalkable, MAP_H, MAP_W } from './layout';
+
+// 原版 movementSpeed = 0.75 格/秒，在 3D 缩放下肉眼几乎看不出移动；
+// 演示模式把路径时间戳压缩 DEMO_SPEEDUP 倍（寻路本身仍用原版 A*）。
+const DEMO_SPEEDUP = 3;
 
 // 与原版一致的模拟数据：地图直接用 data/gentle.js，
 // 移动用原版 movement.ts 的 findRoute（同样的 A* 与碰撞规则），
@@ -50,26 +54,44 @@ export class DemoWanderer {
     this.decideAt = 0;
   }
 
-  update(now: number): { x: number; y: number; moving: boolean } {
+  update(now: number): { x: number; y: number; moving: boolean; facing: Vector } {
     if (!this.path && now >= this.decideAt) {
       const destination = randomWalkable(this.player.position);
       const route = findRoute(this.routeGame(), now, this.player, destination);
       if (route) {
+        // 压缩路径时间戳（元组 [x, y, dx, dy, t] 的第 5 位），
+        // 让演示角色在 3D 视角下移动速度肉眼可见。
+        const t0 = route.path[0][4];
+        for (const node of route.path) {
+          node[4] = t0 + (node[4] - t0) / DEMO_SPEEDUP;
+        }
         this.path = route.path;
       }
-      this.decideAt = now + 1500 + Math.random() * 4000;
+      this.decideAt = now + 900 + Math.random() * 2400;
     }
     if (this.path) {
       const at = pathPosition(this.path, now);
-      if (at) {
+      if (at.velocity > 0) {
         this.player.position = at.position;
         this.player.facing = at.facing;
-        return { x: at.position.x, y: at.position.y, moving: true };
+        return {
+          x: at.position.x,
+          y: at.position.y,
+          moving: true,
+          facing: at.facing,
+        };
       }
+      // velocity === 0 说明已走完整条路径（pathPosition 到达终点后
+      // 返回终点且 velocity 为 0 而不是 undefined），清空后等待下次出发。
       this.path = undefined;
-      this.decideAt = Math.max(this.decideAt, now + 2000);
+      this.decideAt = Math.max(this.decideAt, now + 1500);
     }
-    return { x: this.player.position.x, y: this.player.position.y, moving: false };
+    return {
+      x: this.player.position.x,
+      y: this.player.position.y,
+      moving: false,
+      facing: this.player.facing,
+    };
   }
 
   // findRoute 只读取 game.world.players（角色互撞检测）与 game.worldMap。

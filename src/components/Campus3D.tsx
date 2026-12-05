@@ -204,15 +204,34 @@ function Tree3D({ px, py, trunkH, canopy, canopyTop }: (typeof TREES)[number]) {
   );
 }
 
+// 立体小人：头/躯干/四肢全部由 CSS 3D 盒子拼成，站在场景地面上，
+// 走路时手脚摆动、身体颠簸，待机时轻微呼吸。
+const SKIN_BOX: [string, string, string] = ['#eec49f', '#e7b089', '#d6a27c'];
+const HAIR_BOX: [string, string, string] = ['#5a443c', '#4a3430', '#3d2b26'];
+const PANTS_BOX: [string, string, string] = ['#46536b', '#3f4a56', '#39424e'];
+
+function facingAngle(dx: number, dy: number): number {
+  return (Math.atan2(-dx, dy) * 180) / Math.PI;
+}
+
 function Figure({
   coat,
   label,
   onClick,
+  facing = 0,
+  moving = false,
 }: {
   coat: string;
   label: ReactNode;
   onClick?: () => void;
+  facing?: number;
+  moving?: boolean;
 }) {
+  const coatBox: [string, string, string] = [
+    'color-mix(in oklab, var(--c3d-coat) 86%, white)',
+    'var(--c3d-coat)',
+    'color-mix(in oklab, var(--c3d-coat) 70%, #20241f)',
+  ];
   return (
     <button
       type="button"
@@ -220,8 +239,31 @@ function Figure({
       style={{ '--c3d-coat': coat } as CSSProperties}
       onClick={onClick}
     >
-      <span className="c3d-figure" aria-hidden="true" />
-      {label}
+      <span className="c3d-shadow" aria-hidden="true" />
+      <span
+        className={`c3d-person${moving ? ' c3d-walk' : ' c3d-idle'}`}
+        style={{ transform: `rotateZ(${facing}deg)` }}
+        aria-hidden="true"
+      >
+        <span className="c3d-limb c3d-leg c3d-leg-a" style={{ left: -3.5 }}>
+          <Box x={-2} y={-2.5} w={4} d={5} h={13} z={-13} colors={PANTS_BOX} />
+        </span>
+        <span className="c3d-limb c3d-leg c3d-leg-b" style={{ left: 3.5 }}>
+          <Box x={-2} y={-2.5} w={4} d={5} h={13} z={-13} colors={PANTS_BOX} />
+        </span>
+        <span className="c3d-torso">
+          <Box x={-7} y={-4.5} w={14} d={9} h={15} z={13} colors={coatBox} />
+          <Box x={-5.5} y={-5.5} w={11} d={11} h={11} z={28} colors={SKIN_BOX} />
+          <Box x={-6} y={-6} w={12} d={12} h={3.5} z={39} colors={HAIR_BOX} />
+        </span>
+        <span className="c3d-limb c3d-arm c3d-arm-a" style={{ left: -9 }}>
+          <Box x={-2} y={-2} w={4} d={4} h={12} z={-11} colors={coatBox} />
+        </span>
+        <span className="c3d-limb c3d-arm c3d-arm-b" style={{ left: 9 }}>
+          <Box x={-2} y={-2} w={4} d={4} h={12} z={-11} colors={coatBox} />
+        </span>
+      </span>
+      <span className="c3d-person-label">{label}</span>
     </button>
   );
 }
@@ -254,11 +296,14 @@ function LivePlayer3D({
   }
   const px = historicalLocation.x * TILE + TILE / 2;
   const py = historicalLocation.y * TILE + TILE / 2;
+  const angle = facingAngle(historicalLocation.dx, historicalLocation.dy);
   return (
     <div style={{ position: 'absolute', left: px, top: py, width: 0, height: 0, zIndex: 5 }}>
       <Figure
         coat={coat}
         label={<span className="c3d-label">{description.name}</span>}
+        facing={angle}
+        moving={historicalLocation.speed > 0.01}
         onClick={() => setSelectedElement?.({ kind: 'player', id: playerId })}
       />
     </div>
@@ -281,7 +326,12 @@ function DemoAvatar({ wanderer, coat }: { wanderer: DemoWanderer; coat: string }
   const py = pos.y * TILE + TILE / 2;
   return (
     <div style={{ position: 'absolute', left: px, top: py, width: 0, height: 0, zIndex: 5 }}>
-      <Figure coat={coat} label={<span className="c3d-label">{wanderer.name}</span>} />
+      <Figure
+        coat={coat}
+        label={<span className="c3d-label">{wanderer.name}</span>}
+        facing={facingAngle(pos.facing.dx, pos.facing.dy)}
+        moving={pos.moving}
+      />
     </div>
   );
 }
@@ -470,6 +520,7 @@ export default function Campus3D({ demo, game, historicalTime, setSelectedElemen
                       {b.npc.name} · {b.name}
                     </span>
                   }
+                  facing={b.npc.face}
                   onClick={() => openNpc(b.id)}
                 />
               </div>
