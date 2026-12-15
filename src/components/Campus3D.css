@@ -94,6 +94,7 @@
 }
 
 .c3d-marker {
+  transform-style: preserve-3d;
   position: absolute;
   left: 0;
   top: 0;

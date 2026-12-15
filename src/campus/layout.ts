@@ -53,10 +53,10 @@ export const BUILDINGS: CampusBuilding[] = [
     id: 'chen',
     name: '图书馆',
     rect: { x: 53, y: 3, w: 8, h: 11 },
-    height: 110,
+    height: 96,
     colors: { roof: '#c99277', front: '#e9cbb0', side: '#bd9984', accent: '#4c9c8d' },
     npc: { id: 'chen', name: '陈老师', role: '图书馆管理员', coat: '#4c9c8d', face: 0 },
-    npcSpot: { x: 59, y: 14 },
+    npcSpot: { x: 59, y: 17 },
   },
   {
     id: 'lin',

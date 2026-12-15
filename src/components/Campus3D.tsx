@@ -145,7 +145,7 @@ function Building3D({ building }: { building: CampusBuilding }) {
     windows.push(w - wx - 14);
   }
   return (
-    <div style={{ position: 'absolute', left: 0, top: 0, zIndex: 3 }} aria-hidden="true">
+    <div style={{ position: 'absolute', left: 0, top: 0, zIndex: 3, transformStyle: 'preserve-3d' }} aria-hidden="true">
       <Box x={x} y={y} w={w} d={d} h={h} colors={[roof, front, side]} />
       {/* 屋檐 */}
       <Box x={x - 6} y={y - 6} w={w + 12} d={d + 12} h={5} colors={[accent, accent, side]} z={h} />
@@ -180,7 +180,7 @@ function Building3D({ building }: { building: CampusBuilding }) {
 function Tree3D({ px, py, trunkH, canopy, canopyTop }: (typeof TREES)[number]) {
   const half = canopy / 2;
   return (
-    <div style={{ position: 'absolute', left: 0, top: 0, zIndex: 2 }} aria-hidden="true">
+    <div style={{ position: 'absolute', left: 0, top: 0, zIndex: 2, transformStyle: 'preserve-3d' }} aria-hidden="true">
       <Box x={px - 2} y={py - 2} w={4} d={4} h={trunkH} colors={['#80624d', '#80624d', '#6c5240']} />
       <Box
         x={px - half}
@@ -298,7 +298,7 @@ function LivePlayer3D({
   const py = historicalLocation.y * TILE + TILE / 2;
   const angle = facingAngle(historicalLocation.dx, historicalLocation.dy);
   return (
-    <div style={{ position: 'absolute', left: px, top: py, width: 0, height: 0, zIndex: 5 }}>
+    <div style={{ position: 'absolute', left: px, top: py, width: 0, height: 0, zIndex: 5, transformStyle: 'preserve-3d' }}>
       <Figure
         coat={coat}
         label={<span className="c3d-label">{description.name}</span>}
@@ -325,7 +325,7 @@ function DemoAvatar({ wanderer, coat }: { wanderer: DemoWanderer; coat: string }
   const px = pos.x * TILE + TILE / 2;
   const py = pos.y * TILE + TILE / 2;
   return (
-    <div style={{ position: 'absolute', left: px, top: py, width: 0, height: 0, zIndex: 5 }}>
+    <div style={{ position: 'absolute', left: px, top: py, width: 0, height: 0, zIndex: 5, transformStyle: 'preserve-3d' }}>
       <Figure
         coat={coat}
         label={<span className="c3d-label">{wanderer.name}</span>}
@@ -511,7 +511,7 @@ export default function Campus3D({ demo, game, historicalTime, setSelectedElemen
             return (
               <div
                 key={`npc-${b.id}`}
-                style={{ position: 'absolute', left: px, top: py, width: 0, height: 0, zIndex: 6 }}
+                style={{ position: 'absolute', left: px, top: py, width: 0, height: 0, zIndex: 6, transformStyle: 'preserve-3d' }}
               >
                 <Figure
                   coat={b.npc.coat}
