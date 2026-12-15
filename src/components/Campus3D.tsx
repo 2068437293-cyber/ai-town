@@ -149,7 +149,21 @@ function Building3D({ building }: { building: CampusBuilding }) {
       <Box x={x} y={y} w={w} d={d} h={h} colors={[roof, front, side]} />
       {/* 屋檐 */}
       <Box x={x - 6} y={y - 6} w={w + 12} d={d + 12} h={5} colors={[accent, accent, side]} z={h} />
-      {/* 南墙装饰：窗户 / 门 / 招牌 */}
+      {/* 屋顶立式大招牌：立在南檐上方，缩放后依然可读 */}
+      <div
+        className="c3d-roofsign"
+        style={
+          {
+            left: x + w / 2 - building.name.length * 13 - 13,
+            top: y + d,
+            transform: `translateZ(${h + 53}px) rotateX(-90deg)`,
+            '--c3d-accent': accent,
+          } as CSSProperties
+        }
+      >
+        {building.name}
+      </div>
+      {/* 南墙装饰：窗户 / 门 */}
       <Face
         x={x}
         y={y + d}
@@ -169,9 +183,7 @@ function Building3D({ building }: { building: CampusBuilding }) {
           className="c3d-wall-door"
           style={{ left: doorX, top: h - 34, width: 28, height: 34 }}
         />
-        <div className="c3d-sign" style={{ left: w / 2 - building.name.length * 7.5, top: 4 }}>
-          {building.name}
-        </div>
+
       </Face>
     </div>
   );
@@ -373,10 +385,12 @@ export default function Campus3D({ demo, game, historicalTime, setSelectedElemen
     const world = worldRef.current;
     const stageEl = stageRef.current;
     if (!world || !stageEl) return;
+    // 默认俯仰 49u{00B0} 时地面投影被 cos(49u{00B0})u{2248}0.66 压缩，再留 200px 给建筑与人物的立体高度；
+    // 利用率 1.15 让默认取景占满视口，多余地图边缘由 overflow 裁掉。
     const base = Math.min(
       1.5,
-      (stageEl.clientWidth * 0.94) / SCENE_W,
-      (stageEl.clientHeight * 0.94) / SCENE_H,
+      (stageEl.clientWidth * 1.15) / SCENE_W,
+      (stageEl.clientHeight * 1.15) / (SCENE_H * 0.66 + 200),
     );
     const { turn, tilt, zoom } = camera.current;
     world.style.setProperty('--turn', `${turn}deg`);
